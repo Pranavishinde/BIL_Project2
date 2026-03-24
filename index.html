@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Model Performance BI Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version('style.css') }}">
+</head>
+<body>
+    <div class="theme-toggle" id="themeToggle">
+        <i id="themeIcon">D</i>
+    </div>
+
+    <div class="header-section">
+        <h1>AI Model Performance BI Dashboard</h1>
+    </div>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charts">Charts</a>
+        <a href="/compare">Compare</a>
+        <a href="/trends">Rankings</a>
+        <a href="/insights">Insights</a>
+    </nav>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <h3>Total Models</h3>
+            <div class="stat-value">{{ stats.total_models }}</div>
+            <div class="stat-progress"></div>
+        </div>
+        <div class="stat-card">
+            <h3>Creators</h3>
+            <div class="stat-value">{{ stats.total_creators }}</div>
+            <div class="stat-progress"></div>
+        </div>
+        <div class="stat-card">
+            <h3>Avg Intelligence</h3>
+            <div class="stat-value">{{ "%.2f"|format(stats.avg_intelligence) }}</div>
+            <div class="stat-progress"></div>
+        </div>
+        <div class="stat-card">
+            <h3>Top Model</h3>
+            <div class="stat-value">{{ stats.top_model }}</div>
+            <div class="stat-progress"></div>
+        </div>
+    </div>
+
+    <section class="section-shell">
+        <div class="section-heading">
+            <h2>Top Recommendations</h2>
+        </div>
+        <div class="recommendation-grid">
+            {% for item in recommendations %}
+            <article class="recommendation-card">
+                <div class="recommendation-topline">
+                    <span class="recommendation-label">{{ item.title }}</span>
+                    <span class="badge">{{ item.performance_band }}</span>
+                </div>
+                <h3>{{ item.model }}</h3>
+                <p class="recommendation-creator">{{ item.creator }}</p>
+                <p class="recommendation-metric">{{ item.metric_label }}: {{ item.metric_value }}</p>
+                <p class="recommendation-support">{{ item.supporting_value }}</p>
+                <p class="recommendation-note">{{ item.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-shell">
+        <div class="section-heading">
+            <h2>Find The Right Model</h2>
+        </div>
+
+        <div class="search-container">
+            <input
+                type="text"
+                id="search"
+                placeholder="Search by model, creator, context window, or use case..."
+            >
+        </div>
+
+        <div class="filter-panel" id="filterForm">
+            <label class="filter-field">
+                <span>Creator</span>
+                <select id="creatorFilter">
+                    <option value="">All creators</option>
+                    {% for creator in creator_options %}
+                    <option value="{{ creator }}">{{ creator }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="filter-field">
+                <span>Context Band</span>
+                <select id="contextFilter">
+                    <option value="">All context bands</option>
+                    {% for band in context_options %}
+                    <option value="{{ band }}">{{ band }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="filter-field">
+                <span>Min Intelligence</span>
+                <input type="number" id="minIntelligence" step="0.1" placeholder="e.g. 40">
+            </label>
+
+            <label class="filter-field">
+                <span>Max Price / 1M</span>
+                <input type="number" id="maxPrice" step="0.01" placeholder="e.g. 5">
+            </label>
+
+            <label class="filter-field">
+                <span>Min Speed</span>
+                <input type="number" id="minSpeed" step="0.1" placeholder="e.g. 100">
+            </label>
+
+            <label class="filter-field">
+                <span>Max Latency</span>
+                <input type="number" id="maxLatency" step="0.01" placeholder="e.g. 2">
+            </label>
+
+            <button type="button" id="resetFilters" class="secondary-btn">Reset Filters</button>
+        </div>
+    </section>
+
+    <div class="table-container">
+        <div class="table-meta">
+            <h2>Model Table</h2>
+        </div>
+
+        <table id="modelTable" data-sortable="true">
+            <thead>
+                <tr>
+                    <th><button type="button" class="sort-btn" data-sort-key="model" data-sort-type="text" data-default-order="asc">Model</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="creator" data-sort-type="text" data-default-order="asc">Creator</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="contextWindow" data-sort-type="text" data-default-order="asc">Context Window</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="intelligence" data-sort-type="number" data-default-order="desc">Intelligence</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="price" data-sort-type="number" data-default-order="asc">Price / 1M</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="speed" data-sort-type="number" data-default-order="desc">Speed</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="latency" data-sort-type="number" data-default-order="asc">Latency</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="valueScore" data-sort-type="number" data-default-order="desc">Value Score</button></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr
+                    data-model="{{ row.model }}"
+                    data-creator="{{ row.creator }}"
+                    data-context-window="{{ row.context_window }}"
+                    data-context-band="{{ row.context_band }}"
+                    data-intelligence="{{ row.intelligence_index if row.intelligence_index is not none else '' }}"
+                    data-price="{{ row.price_per_million_tokens if row.price_per_million_tokens is not none else '' }}"
+                    data-speed="{{ row.speed_tokens_per_second if row.speed_tokens_per_second is not none else '' }}"
+                    data-latency="{{ row.latency_seconds if row.latency_seconds is not none else '' }}"
+                    data-value-score="{{ row.value_score if row.value_score is not none else '' }}"
+                    data-search="{{ (row.model ~ ' ' ~ row.creator ~ ' ' ~ row.context_window ~ ' ' ~ (row.performance_band or ''))|lower }}"
+                >
+                    <td>{{ row.model }}</td>
+                    <td>{{ row.creator }}</td>
+                    <td>{{ row.context_window }}</td>
+                    <td>{{ "%.2f"|format(row.intelligence_index) if row.intelligence_index is not none else "N/A" }}</td>
+                    <td>${{ "%.2f"|format(row.price_per_million_tokens) if row.price_per_million_tokens is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(row.speed_tokens_per_second) if row.speed_tokens_per_second is not none else "N/A" }}</td>
+                    <td>{{ "%.2f s"|format(row.latency_seconds) if row.latency_seconds is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(row.value_score) if row.value_score is not none else "N/A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="export-container">
+        <h3>Export Data</h3>
+        <a href="/export/csv" class="export-btn">Download CSV</a>
+        <a href="/export/json" class="export-btn">Download JSON</a>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version('script.js') }}"></script>
+</body>
+</html>

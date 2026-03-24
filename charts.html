@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Performance Charts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version('style.css') }}">
+</head>
+<body>
+    <h1>Easy-To-Read Performance Charts</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charts">Charts</a>
+        <a href="/compare">Compare</a>
+        <a href="/trends">Rankings</a>
+        <a href="/insights">Insights</a>
+    </nav>
+
+    <div class="chart-container">
+        <div class="chart-card">
+            <h2>Which Models Offer The Best Value?</h2>
+            <img src="{{ url_for('static', filename='chart1.png') }}?v={{ chart_versions.chart1 }}" alt="Intelligence versus price chart">
+            <p class="chart-note">Look for models that sit high and to the left. Those combine strong intelligence with lower price.</p>
+        </div>
+        <div class="chart-card">
+            <h2>Which Creators Score Best On Average?</h2>
+            <img src="{{ url_for('static', filename='chart2.png') }}?v={{ chart_versions.chart2 }}" alt="Creator average intelligence chart">
+            <p class="chart-note">This chart compares average intelligence by creator, so it is easier to judge quality than raw model count.</p>
+        </div>
+        <div class="chart-card">
+            <h2>Which Models Respond The Fastest?</h2>
+            <img src="{{ url_for('static', filename='chart3.png') }}?v={{ chart_versions.chart3 }}" alt="Fastest models chart">
+            <p class="chart-note">Higher bars mean more tokens per second. Each label also shows latency so speed is easier to compare.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rankings And Use Cases</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version('style.css') }}">
+</head>
+<body>
+    <h1>Rankings And Use Cases</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charts">Charts</a>
+        <a href="/compare">Compare</a>
+        <a href="/trends">Rankings</a>
+        <a href="/insights">Insights</a>
+    </nav>
+
+    <section class="section-shell">
+        <div class="section-heading">
+            <h2>Recommended Picks</h2>
+        </div>
+        <div class="recommendation-grid">
+            {% for item in recommendations %}
+            <article class="recommendation-card">
+                <div class="recommendation-topline">
+                    <span class="recommendation-label">{{ item.title }}</span>
+                    <span class="badge">{{ item.performance_band }}</span>
+                </div>
+                <h3>{{ item.model }}</h3>
+                <p class="recommendation-creator">{{ item.creator }}</p>
+                <p class="recommendation-metric">{{ item.metric_label }}: {{ item.metric_value }}</p>
+                <p class="recommendation-support">{{ item.supporting_value }}</p>
+                <p class="recommendation-note">{{ item.description }}</p>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-shell">
+        <div class="section-heading">
+            <h2>Top Lists</h2>
+        </div>
+
+        <div class="ranking-grid">
+            <div class="ranking-card">
+                <h3>Top Intelligence</h3>
+                <ol class="ranking-list">
+                    {% for row in rankings.top_intelligence %}
+                    <li><strong>{{ row.model }}</strong> <span>{{ row.creator }} | {{ "%.2f"|format(row.intelligence_index) }}</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="ranking-card">
+                <h3>Top Value</h3>
+                <ol class="ranking-list">
+                    {% for row in rankings.top_value %}
+                    <li><strong>{{ row.model }}</strong> <span>{{ row.creator }} | {{ "%.2f"|format(row.value_score) }}</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="ranking-card">
+                <h3>Top Speed</h3>
+                <ol class="ranking-list">
+                    {% for row in rankings.top_speed %}
+                    <li><strong>{{ row.model }}</strong> <span>{{ row.creator }} | {{ "%.2f"|format(row.speed_tokens_per_second) }} tok/s</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="ranking-card">
+                <h3>Lowest Latency</h3>
+                <ol class="ranking-list">
+                    {% for row in rankings.top_low_latency %}
+                    <li><strong>{{ row.model }}</strong> <span>{{ row.creator }} | {{ "%.2f"|format(row.latency_seconds) }} s</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+
+            <div class="ranking-card">
+                <h3>Longest Context</h3>
+                <ol class="ranking-list">
+                    {% for row in rankings.top_long_context %}
+                    <li><strong>{{ row.model }}</strong> <span>{{ row.creator }} | {{ row.context_window }}</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <div class="chart-container">
+        <div class="chart-card">
+            <h2>Top 10 Models By Intelligence</h2>
+            <img src="{{ url_for('static', filename='advanced_chart1.png') }}?v={{ chart_versions.advanced_chart1 }}" alt="Top models chart">
+            <p class="chart-note">Use this when you want the strongest raw performance first, with price labels shown beside each model.</p>
+        </div>
+        <div class="chart-card">
+            <h2>Which Models Answer First?</h2>
+            <img src="{{ url_for('static', filename='advanced_chart2.png') }}?v={{ chart_versions.advanced_chart2 }}" alt="Lowest latency chart">
+            <p class="chart-note">Shorter bars are better here. It shows which models start responding quickest.</p>
+        </div>
+        <div class="chart-card">
+            <h2>Which Models Handle The Longest Inputs?</h2>
+            <img src="{{ url_for('static', filename='advanced_chart3.png') }}?v={{ chart_versions.advanced_chart3 }}" alt="Longest context window chart">
+            <p class="chart-note">Use this for long prompts, long documents, or retrieval-heavy workflows.</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div class="table-meta">
+            <h2>Creator Leaderboard</h2>
+        </div>
+
+        <table id="creatorTable" data-sortable="true">
+            <thead>
+                <tr>
+                    <th><button type="button" class="sort-btn" data-sort-key="creator" data-sort-type="text" data-default-order="asc">Creator</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="models" data-sort-type="number" data-default-order="desc">Models</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="avgIntelligence" data-sort-type="number" data-default-order="desc">Avg Intelligence</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="avgPrice" data-sort-type="number" data-default-order="asc">Avg Price / 1M</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="avgSpeed" data-sort-type="number" data-default-order="desc">Avg Speed</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="avgLatency" data-sort-type="number" data-default-order="asc">Avg Latency</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="avgValue" data-sort-type="number" data-default-order="desc">Avg Value Score</button></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in trends %}
+                <tr
+                    data-creator="{{ row.creator }}"
+                    data-models="{{ row.models if row.models is not none else '' }}"
+                    data-avg-intelligence="{{ row.avg_intelligence if row.avg_intelligence is not none else '' }}"
+                    data-avg-price="{{ row.avg_price if row.avg_price is not none else '' }}"
+                    data-avg-speed="{{ row.avg_speed if row.avg_speed is not none else '' }}"
+                    data-avg-latency="{{ row.avg_latency if row.avg_latency is not none else '' }}"
+                    data-avg-value="{{ row.avg_value if row.avg_value is not none else '' }}"
+                >
+                    <td>{{ row.creator }}</td>
+                    <td>{{ row.models }}</td>
+                    <td>{{ "%.2f"|format(row.avg_intelligence) if row.avg_intelligence is not none else "N/A" }}</td>
+                    <td>${{ "%.2f"|format(row.avg_price) if row.avg_price is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(row.avg_speed) if row.avg_speed is not none else "N/A" }}</td>
+                    <td>{{ "%.2f s"|format(row.avg_latency) if row.avg_latency is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(row.avg_value) if row.avg_value is not none else "N/A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version('script.js') }}"></script>
+</body>
+</html>

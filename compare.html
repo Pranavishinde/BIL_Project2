@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Model Comparison</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version('style.css') }}">
+</head>
+<body>
+    <h1>Top AI Model Comparison</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charts">Charts</a>
+        <a href="/compare">Compare</a>
+        <a href="/trends">Rankings</a>
+        <a href="/insights">Insights</a>
+    </nav>
+
+    <div class="table-container">
+        <div class="table-meta">
+            <h2>Top 15 Models</h2>
+        </div>
+
+        <table id="comparisonTable" data-sortable="true">
+            <thead>
+                <tr>
+                    <th><button type="button" class="sort-btn" data-sort-key="model" data-sort-type="text" data-default-order="asc">Model</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="creator" data-sort-type="text" data-default-order="asc">Creator</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="intelligence" data-sort-type="number" data-default-order="desc">Intelligence</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="contextWindow" data-sort-type="text" data-default-order="asc">Context Window</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="price" data-sort-type="number" data-default-order="asc">Price / 1M</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="speed" data-sort-type="number" data-default-order="desc">Speed</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="latency" data-sort-type="number" data-default-order="asc">Latency</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="performanceBand" data-sort-type="text" data-default-order="asc">Performance Band</button></th>
+                    <th><button type="button" class="sort-btn" data-sort-key="valueScore" data-sort-type="number" data-default-order="desc">Value Score</button></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for model in models %}
+                <tr
+                    data-model="{{ model.model }}"
+                    data-creator="{{ model.creator }}"
+                    data-intelligence="{{ model.intelligence_index if model.intelligence_index is not none else '' }}"
+                    data-context-window="{{ model.context_window }}"
+                    data-price="{{ model.price_per_million_tokens if model.price_per_million_tokens is not none else '' }}"
+                    data-speed="{{ model.speed_tokens_per_second if model.speed_tokens_per_second is not none else '' }}"
+                    data-latency="{{ model.latency_seconds if model.latency_seconds is not none else '' }}"
+                    data-performance-band="{{ model.performance_band if model.performance_band is not none else '' }}"
+                    data-value-score="{{ model.value_score if model.value_score is not none else '' }}"
+                >
+                    <td>{{ model.model }}</td>
+                    <td>{{ model.creator }}</td>
+                    <td>{{ "%.2f"|format(model.intelligence_index) if model.intelligence_index is not none else "N/A" }}</td>
+                    <td>{{ model.context_window }}</td>
+                    <td>${{ "%.2f"|format(model.price_per_million_tokens) if model.price_per_million_tokens is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(model.speed_tokens_per_second) if model.speed_tokens_per_second is not none else "N/A" }}</td>
+                    <td>{{ "%.2f s"|format(model.latency_seconds) if model.latency_seconds is not none else "N/A" }}</td>
+                    <td>{{ model.performance_band if model.performance_band is not none else "N/A" }}</td>
+                    <td>{{ "%.2f"|format(model.value_score) if model.value_score is not none else "N/A" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version('script.js') }}"></script>
+</body>
+</html>

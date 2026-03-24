@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Insights</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ asset_version('style.css') }}">
+</head>
+<body>
+    <h1>Performance Insights</h1>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/charts">Charts</a>
+        <a href="/compare">Compare</a>
+        <a href="/trends">Rankings</a>
+        <a href="/insights">Insights</a>
+    </nav>
+
+    <div class="insights-container">
+        <div class="quick-question-grid">
+            <button type="button" class="quick-question-btn" data-question="Which model has the highest intelligence?">Best overall</button>
+            <button type="button" class="quick-question-btn" data-question="Which model is cheapest?">Cheapest</button>
+            <button type="button" class="quick-question-btn" data-question="Which model is fastest?">Fastest</button>
+            <button type="button" class="quick-question-btn" data-question="Which model has the lowest latency?">Lowest latency</button>
+            <button type="button" class="quick-question-btn" data-question="Which creator has the most entries?">Top creator</button>
+            <button type="button" class="quick-question-btn" data-question="Which model has the largest context window?">Longest context</button>
+        </div>
+
+        <form method="post" class="question-form">
+            <label for="question">Ask a question about the AI model performance data:</label>
+            <input
+                type="text"
+                id="question"
+                name="question"
+                value="{{ question or '' }}"
+                placeholder="Example: Which creator has the best value models?"
+                required
+            >
+            <button type="submit">Get Insight</button>
+        </form>
+
+        {% if question %}
+        <div class="insight-result">
+            <h2>Your Question</h2>
+            <p>{{ question }}</p>
+            <h3>Answer</h3>
+            <p>{{ answer }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ asset_version('script.js') }}"></script>
+</body>
+</html>
